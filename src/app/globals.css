@@ -1,0 +1,361 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DESIGN TOKENS — Source of truth: DESIGN.md
+   All color tokens are defined as raw RGB channels so Tailwind's
+   opacity modifier syntax (e.g. bg-canvas/80) works correctly.
+───────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Brand & text */
+  --color-primary:         43  39  37;    /* Riso charcoal: #2b2725 */
+  --color-on-primary:      245 242 235;   /* Riso cream: #f5f2eb */
+  --color-ink:             43  39  37;    /* #2b2725 */
+  --color-ink-muted:       110 103 97;    /* #6e6761 */
+
+  /* Accent — signal only (links, focus, selection) */
+  --color-accent-blue:     27  62  161;   /* Riso Royal Blue: #1b3ea1 */
+
+  /* Surface elevation ladder */
+  --color-canvas:          245 242 235;   /* Riso cream: #f5f2eb */
+  --color-surface-1:       245 242 235;   /* #f5f2eb */
+  --color-surface-2:       235 231 222;   /* Hover cream: #ebe7de */
+
+  /* Borders */
+  --color-hairline:        43  39  37;    /* solid charcoal border */
+  --color-hairline-soft:   210 203 192;   /* softer paper crease */
+
+  /* Inverse */
+  --color-inverse-canvas:  43  39  37;
+  --color-inverse-ink:     245 242 235;
+
+  /* Gradient atmosphere palette - mapped to Risograph colors */
+  --color-gradient-violet:  27  62  161;   /* Riso Royal Blue */
+  --color-gradient-magenta: 222 69  42;    /* Riso Vermilion Red */
+  --color-gradient-orange:  214 141 36;    /* Riso Mustard Gold */
+  --color-gradient-coral:   62  110 74;    /* Riso Forest Green */
+
+  /* Semantic */
+  --color-semantic-success: 34 197  94;   /* #22c55e */
+
+  /* ── Typography CSS vars (set by next/font in layout.tsx) ────────────────── */
+  /* Fallbacks here — actual values injected by next/font */
+  --font-heading: "Space Grotesk", system-ui, sans-serif;
+  --font-body:    "Inter", system-ui, sans-serif;
+  --font-code:    "JetBrains Mono", ui-monospace, monospace;
+
+  /* ── Spacing base unit: 5px ─────────────────────────────────────────────── */
+  --space-hair:    1px;
+  --space-xxs:     4px;
+  --space-xs:      8px;
+  --space-sm:      12px;
+  --space-md:      15px;
+  --space-lg:      20px;
+  --space-xl:      30px;
+  --space-xxl:     40px;
+  --space-section: 96px;
+
+  /* ── Motion ─────────────────────────────────────────────────────────────── */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-expo-in:  cubic-bezier(0.7, 0, 0.84, 0);
+  --duration-fast:   150ms;
+  --duration-base:   300ms;
+  --duration-slow:   600ms;
+  --duration-xslow:  900ms;
+
+  /* ── Header height — used for scroll-margin-top on sections ─────────────── */
+  --header-height: 60px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   BASE LAYER — Global resets and element defaults
+───────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Scroll padding accounts for sticky header */
+    scroll-padding-top: calc(var(--header-height) + 24px);
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-family:           var(--font-body);
+    font-size:             15px;
+    line-height:           1.5;
+    letter-spacing:        -0.15px;
+    /* Inter OpenType character variants — DESIGN.md bespoke voice */
+    font-feature-settings: "cv01" 1, "cv05" 1, "cv09" 1, "cv11" 1,
+                           "ss03" 1, "ss07" 1, "dlig" 1;
+    /* Optimise rendering */
+    -webkit-font-smoothing:  antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering:          optimizeLegibility;
+  }
+
+  /* Text selection */
+  ::selection {
+    background-color: rgba(var(--color-accent-blue) / 0.28);
+    color:            rgb(var(--color-ink));
+  }
+
+  /* Headings inherit heading font from Tailwind class usage */
+  h1, h2, h3, h4, h5, h6 {
+    font-family:    var(--font-heading);
+    font-weight:    700;
+    line-height:    1.1;
+    letter-spacing: -0.03em;
+    color:          rgb(var(--color-ink));
+  }
+
+  /* Monospace / code elements */
+  code, kbd, samp, pre {
+    font-family:   var(--font-code);
+    font-size:     0.9em;
+    letter-spacing: 0;
+  }
+
+  /* Anchor defaults — accent blue, no underline by default */
+  a {
+    color:           inherit;
+    text-decoration: none;
+  }
+
+  /* Smooth image rendering */
+  img, video {
+    max-width: 100%;
+    height:    auto;
+    display:   block;
+  }
+
+  /* Section scroll targets — offset for sticky header */
+  section[id] {
+    scroll-margin-top: calc(var(--header-height) + 16px);
+  }
+
+  /* WCAG AA focus-visible ring */
+  :focus-visible {
+    outline:        2px solid rgba(var(--color-accent-blue) / 0.75);
+    outline-offset: 3px;
+    border-radius:  4px;
+  }
+
+  /* Reduced motion — WCAG 2.1 §2.3.3 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration:       0.01ms !important;
+      animation-iteration-count: 1     !important;
+      transition-duration:      0.01ms !important;
+      scroll-behavior:          auto   !important;
+    }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   COMPONENTS LAYER — Reusable class-based components
+───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* ── Scrollbar ─────────────────────────────────────────────────────────── */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--color-canvas));
+  }
+  ::-webkit-scrollbar-thumb {
+    background:    rgb(var(--color-surface-2));
+    border-radius: var(--space-xs);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--color-hairline));
+  }
+
+  /* ── Noise overlay (layout.tsx renders as a fixed z-0 layer) ──────────── */
+  .bg-noise {
+    pointer-events: none;
+    opacity: 0.016;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 256px 256px;
+    background-repeat: repeat;
+  }
+
+  /* ── Atmospheric spotlights ────────────────────────────────────────────── */
+  /* These are CARD-level or section-level decorative divs, NOT section bgs */
+  .spotlight-violet {
+    background: transparent !important;
+  }
+  .spotlight-cyan {
+    background: transparent !important;
+  }
+  .spotlight-magenta {
+    background: transparent !important;
+  }
+
+  /* ── Flat card surfaces ──────────────── */
+  .bg-spotlight-violet {
+    background: rgb(var(--color-gradient-violet)) !important;
+    border: 1px solid rgb(var(--color-hairline)) !important;
+    color: rgb(var(--color-on-primary)) !important;
+  }
+  .bg-spotlight-magenta {
+    background: rgb(var(--color-gradient-magenta)) !important;
+    border: 1px solid rgb(var(--color-hairline)) !important;
+    color: rgb(var(--color-on-primary)) !important;
+  }
+  .bg-spotlight-orange {
+    background: rgb(var(--color-gradient-orange)) !important;
+    border: 1px solid rgb(var(--color-hairline)) !important;
+    color: rgb(var(--color-on-primary)) !important;
+  }
+  .bg-spotlight-coral {
+    background: rgb(var(--color-gradient-coral)) !important;
+    border: 1px solid rgb(var(--color-hairline)) !important;
+    color: rgb(var(--color-on-primary)) !important;
+  }
+
+  /* ── Hairline divider utility ──────────────────────────────────────────── */
+  .divider {
+    @apply w-full h-px bg-hairline;
+  }
+
+  /* ── Glass surface ─────────────────────────────────────────────────────── */
+  .glass {
+    background:  rgba(var(--color-surface-1) / 0.55);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(var(--color-hairline) / 0.8);
+  }
+
+  /* ── Section padding helper ────────────────────────────────────────────── */
+  .section-y {
+    @apply py-section;
+  }
+
+  /* ── Typography eyebrow (label above section title) ────────────────────── */
+  .eyebrow {
+    @apply font-heading text-caption text-ink-muted uppercase tracking-widest;
+  }
+
+  /* ── Accent underline for section titles ───────────────────────────────── */
+  .title-accent {
+    @apply w-full h-px bg-hairline mt-sm;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   UTILITIES LAYER — One-off helper classes
+───────────────────────────────────────────────────────────────────────────── */
+@layer utilities {
+  /* ── Gradient text ─────────────────────────────────────────────────────── */
+  .text-gradient-violet-blue {
+    background: linear-gradient(135deg, #6a4cf5 0%, #0099ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .text-gradient-coral-orange {
+    background: linear-gradient(135deg, #ff5577 0%, #ff7a3d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .text-gradient-violet-coral {
+    background: linear-gradient(135deg, #6a4cf5 0%, #ff5577 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* ── Shimmer gradient (for loading states or decorative elements) ──────── */
+  .shimmer {
+    background: linear-gradient(
+      270deg,
+      rgba(255,255,255,0.00)   0%,
+      rgba(255,255,255,0.04)  40%,
+      rgba(255,255,255,0.08)  50%,
+      rgba(255,255,255,0.04)  60%,
+      rgba(255,255,255,0.00) 100%
+    );
+    background-size: 400% auto;
+    animation: shimmer 3s linear infinite;
+  }
+
+  /* ── Fluid display font size (for h1 / hero) ──────────────────────────── */
+  .text-fluid-hero {
+    font-size: clamp(40px, 7.5vw, 96px);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+  .text-fluid-display {
+    font-size: clamp(32px, 5vw, 72px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+
+  /* ── Balanced text ─────────────────────────────────────────────────────── */
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* ── Glow effects (per elevation spec) ────────────────────────────────── */
+  .glow-blue {
+    box-shadow: 0 0 0 1px rgba(var(--color-accent-blue) / 0.15),
+                0 0 20px rgba(var(--color-accent-blue) / 0.08);
+  }
+  .glow-violet {
+    box-shadow: 0 0 16px rgba(106, 76, 245, 0.30);
+  }
+
+  /* ── Pointer cursor for interactive non-button elements ───────────────── */
+  .clickable {
+    @apply cursor-pointer select-none;
+  }
+
+  /* ── Visually hide but keep accessible ────────────────────────────────── */
+  .sr-only {
+    position:  absolute;
+    width:     1px;
+    height:    1px;
+    padding:   0;
+    margin:    -1px;
+    overflow:  hidden;
+    clip:      rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border:    0;
+  }
+
+  /* ── Bento grid helpers ────────────────────────────────────────────────── */
+  .bento-grid {
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+  .bento-span-2 {
+    grid-column: span 2;
+  }
+  @media (max-width: 810px) {
+    .bento-span-2 {
+      grid-column: span 1;
+    }
+  }
+
+  /* ── Frosted header background ─────────────────────────────────────────── */
+  .header-frosted {
+    background:  rgba(var(--color-canvas) / 0.80);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+  }
+}

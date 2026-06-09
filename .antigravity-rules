@@ -1,0 +1,2 @@
+Framer is design source of truth. Never override Framer component styles. 
+Logic only in non-Framer files. TypeScript strict.
